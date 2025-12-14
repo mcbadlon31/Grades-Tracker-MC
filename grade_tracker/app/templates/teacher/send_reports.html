@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Send Reports - Grade Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Send Email Reports</h1>
+    <p class="subtitle">Send grade reports to students via email</p>
+</div>
+
+<!-- SMTP Configuration Test -->
+<div class="smtp-test-section">
+    <h2>Test Email Configuration</h2>
+    <p>Send a test email to verify your Gmail SMTP settings are configured correctly.</p>
+
+    <form method="POST" action="{{ url_for('teacher.test_email') }}" class="test-email-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="test_email">Test Email Address</label>
+                <input type="email" id="test_email" name="test_email" class="form-control"
+                       value="{{ current_user.email }}" required>
+            </div>
+            <div class="form-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary">Send Test Email</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Email Statistics -->
+<div class="email-stats">
+    <div class="stat-card">
+        <h3>Total Students</h3>
+        <div class="stat-value">{{ total }}</div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <h3>With Email</h3>
+        <div class="stat-value">{{ with_email_count }}</div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <h3>Without Email</h3>
+        <div class="stat-value">{{ total - with_email_count }}</div>
+    </div>
+</div>
+
+<!-- Send to All -->
+{% if students_with_email %}
+<div class="bulk-send-section">
+    <h2>Send to All Students with Email</h2>
+    <form method="POST" action="{{ url_for('teacher.send_emails_bulk') }}" onsubmit="return confirm('Send email reports to {{ with_email_count }} students? This may take a few minutes.');">
+        {% for student in students_with_email %}
+        <input type="hidden" name="student_ids" value="{{ student.id }}">
+        {% endfor %}
+
+        <div class="info-box">
+            <h3>Bulk Send Information</h3>
+            <p>This will send {{ with_email_count }} emails with a 2-second delay between each to avoid Gmail rate limits.</p>
+            <p><strong>Estimated time:</strong> ~{{ (with_email_count * 2 / 60) | round(1) }} minutes</p>
+        </div>
+
+        <button type="submit" class="btn btn-success btn-large">
+            Send to All ({{ with_email_count }} students)
+        </button>
+    </form>
+</div>
+{% endif %}
+
+<!-- Students with Email -->
+{% if students_with_email %}
+<div class="students-section">
+    <h2>Students with Email ({{ with_email_count }})</h2>
+
+    <form method="POST" action="{{ url_for('teacher.send_emails_bulk') }}" id="bulk-send-form">
+        <div class="table-actions">
+            <button type="button" onclick="selectAll()" class="btn btn-sm btn-secondary">Select All</button>
+            <button type="button" onclick="selectNone()" class="btn btn-sm btn-secondary">Select None</button>
+            <button type="submit" class="btn btn-sm btn-primary" onclick="return confirm('Send emails to selected students?');">
+                Send to Selected
+            </button>
+        </div>
+
+        <table class="student-table">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="select-all-checkbox" onchange="toggleAll(this)"></th>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Current Grade</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students_with_email %}
+                <tr>
+                    <td>
+                        <input type="checkbox" name="student_ids" value="{{ student.id }}" class="student-checkbox">
+                    </td>
+                    <td>
+                        <a href="{{ url_for('teacher.student_detail', student_id=student.id) }}">
+                            {{ student.student_name }}
+                        </a>
+                    </td>
+                    <td>{{ student.email }}</td>
+                    <td class="grade-cell">{{ "%.2f"|format(student.current_percent) }}%</td>
+                    <td>
+                        <span class="priority-badge priority-{{ student.priority.lower() }}">
+                            {{ student.priority }}
+                        </span>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('teacher.send_email_single', student_id=student.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-primary"
+                                    onclick="return confirm('Send email to {{ student.email }}?');">
+                                Send Email
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </form>
+</div>
+{% endif %}
+
+<!-- Students without Email -->
+{% if students_without_email %}
+<div class="students-section">
+    <h2>Students Without Email ({{ students_without_email | length }})</h2>
+    <p class="warning-text">These students cannot receive email reports until email addresses are added.</p>
+
+    <table class="student-table">
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Current Grade</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students_without_email %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('teacher.student_detail', student_id=student.id) }}">
+                        {{ student.student_name }}
+                    </a>
+                </td>
+                <td class="grade-cell">{{ "%.2f"|format(student.current_percent) }}%</td>
+                <td>
+                    <span class="priority-badge priority-{{ student.priority.lower() }}">
+                        {{ student.priority }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('teacher.edit_student', student_id=student.id) }}" class="btn btn-sm btn-secondary">
+                        Add Email
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="back-link">
+    <a href="{{ url_for('teacher.dashboard') }}">&larr; Back to Dashboard</a>
+</div>
+
+<script>
+function toggleAll(checkbox) {
+    const checkboxes = document.querySelectorAll('.student-checkbox');
+    checkboxes.forEach(cb => cb.checked = checkbox.checked);
+}
+
+function selectAll() {
+    const checkboxes = document.querySelectorAll('.student-checkbox');
+    checkboxes.forEach(cb => cb.checked = true);
+    document.getElementById('select-all-checkbox').checked = true;
+}
+
+function selectNone() {
+    const checkboxes = document.querySelectorAll('.student-checkbox');
+    checkboxes.forEach(cb => cb.checked = false);
+    document.getElementById('select-all-checkbox').checked = false;
+}
+</script>
+{% endblock %}

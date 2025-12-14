@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}My Grades - Grade Tracker{% endblock %}
+
+{% block content %}
+<div class="student-dashboard-header">
+    <h1>Welcome, {{ student.student_name }}!</h1>
+    <p class="subtitle">Your Personal Grade Dashboard</p>
+</div>
+
+<!-- Quick Summary Section -->
+<div class="quick-summary">
+    <h2>Quick Summary</h2>
+    <div class="summary-grid">
+        <div class="summary-card highlight-card">
+            <h3>Current Total</h3>
+            <div class="summary-value">{{ "%.2f"|format(student.current_percent) }}%</div>
+            <p class="summary-label">Overall Grade</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Class Rank</h3>
+            <div class="summary-value">#{{ rank }}</div>
+            <p class="summary-label">Out of {{ total_students }} students</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>vs Class Average</h3>
+            <div class="summary-value {% if vs_class_avg > 0 %}text-success{% elif vs_class_avg < 0 %}text-danger{% endif %}">
+                {% if vs_class_avg > 0 %}+{% endif %}{{ "%.2f"|format(vs_class_avg) }}%
+            </div>
+            <p class="summary-label">Class Avg: {{ class_avg }}%</p>
+        </div>
+
+        <div class="summary-card {% if student.current_percent >= 75 %}status-passing{% else %}status-critical{% endif %}">
+            <h3>Status</h3>
+            <div class="summary-value">
+                {% if student.current_percent >= 90 %}
+                    Excellent
+                {% elif student.current_percent >= 75 %}
+                    Passing
+                {% elif student.current_percent >= 60 %}
+                    At Risk
+                {% else %}
+                    Critical
+                {% endif %}
+            </div>
+            <p class="summary-label">
+                <span class="priority-badge priority-{{ student.priority.lower() }}">{{ student.priority }}</span>
+            </p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Need to Pass (75%)</h3>
+            <div class="summary-value">{{ "%.2f"|format(student.need_to_pass) }}%</div>
+            <p class="summary-label">4th Exam Score Required</p>
+        </div>
+    </div>
+</div>
+
+<!-- Grade Components Breakdown -->
+<div class="grade-components-section">
+    <h2>Grade Components Breakdown</h2>
+    <table class="components-table">
+        <thead>
+            <tr>
+                <th>Component</th>
+                <th>Raw Score</th>
+                <th>Weight</th>
+                <th>Weighted Score</th>
+                <th>Contribution</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for component_name, data in components.items() %}
+            <tr>
+                <td><strong>{{ component_name }}</strong></td>
+                <td>{{ "%.2f"|format(data.raw) }}</td>
+                <td>{{ data.weight }}%</td>
+                <td>{{ "%.2f"|format(data.weighted) }}</td>
+                <td>
+                    <div class="progress-bar-small">
+                        <div class="progress-fill-small" style="width: {{ (data.weighted / data.weight * 100) if data.weight > 0 else 0 }}%"></div>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="3"><strong>Current Total</strong></td>
+                <td colspan="2"><strong>{{ "%.2f"|format(student.current_percent) }}%</strong></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- What-If Simulator -->
+<div class="what-if-section">
+    <h2>4th Exam What-If Simulator</h2>
+    <p class="subtitle">See how different 4th exam scores affect your final grade</p>
+
+    <div class="scenarios-grid">
+        {% for scenario in scenarios %}
+        <div class="scenario-card {% if scenario.pass %}scenario-pass{% else %}scenario-fail{% endif %}">
+            <div class="scenario-header">
+                <h3>{{ scenario.exam4_score }}%</h3>
+                <span class="scenario-label">4th Exam Score</span>
+            </div>
+            <div class="scenario-body">
+                <p class="scenario-final">Final: <strong>{{ scenario.final_percent }}%</strong></p>
+                <p class="scenario-grade">Grade: {{ scenario.grade }}</p>
+                <span class="badge {% if scenario.pass %}badge-success{% else %}badge-danger{% endif %}">
+                    {{ scenario.result }}
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Performance Tips -->
+<div class="tips-section">
+    <h2>Performance Insights</h2>
+    <div class="tips-grid">
+        {% if student.current_percent >= 75 %}
+        <div class="tip-card tip-success">
+            <h3>Great Work!</h3>
+            <p>You're currently passing with {{ "%.2f"|format(student.current_percent) }}%. Keep up the excellent work!</p>
+        </div>
+        {% else %}
+        <div class="tip-card tip-warning">
+            <h3>Action Needed</h3>
+            <p>You need {{ "%.2f"|format(student.need_to_pass) }}% on the 4th exam to reach the passing threshold of 75%.</p>
+        </div>
+        {% endif %}
+
+        {% if vs_class_avg > 0 %}
+        <div class="tip-card tip-info">
+            <h3>Above Average</h3>
+            <p>You're performing {{ "%.2f"|format(vs_class_avg) }}% above the class average. Excellent!</p>
+        </div>
+        {% elif vs_class_avg < 0 %}
+        <div class="tip-card tip-info">
+            <h3>Room for Improvement</h3>
+            <p>You're {{ "%.2f"|format(abs(vs_class_avg)) }}% below class average. Focus on upcoming assessments!</p>
+        </div>
+        {% endif %}
+
+        <div class="tip-card tip-info">
+            <h3>Your Rank</h3>
+            <p>You're ranked #{{ rank }} out of {{ total_students }} students in the class.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Information -->
+<div class="contact-section">
+    <h3>Need Help?</h3>
+    <p>If you have questions about your grades, please contact your teacher.</p>
+    {% if student.email %}
+    <p><strong>Your Email:</strong> {{ student.email }}</p>
+    {% endif %}
+</div>
+{% endblock %}

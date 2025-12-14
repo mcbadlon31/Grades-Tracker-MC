@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.student_name }} - Grade Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ student.student_name }}</h1>
+    <p class="subtitle">Student Details and Performance Analysis</p>
+</div>
+
+<div class="student-info-section">
+    <div class="info-card">
+        <h3>Contact Information</h3>
+        <p><strong>Email:</strong> {{ student.email or 'Not provided' }}</p>
+        <p><strong>Student ID:</strong> #{{ student.id }}</p>
+    </div>
+
+    <div class="info-card">
+        <h3>Quick Summary</h3>
+        <p><strong>Current Total:</strong> <span class="grade-highlight">{{ "%.2f"|format(student.current_percent) }}%</span></p>
+        <p><strong>Class Rank:</strong> {{ rank }} of {{ total_students }}</p>
+        <p><strong>vs Class Avg:</strong>
+            {% if vs_class_avg > 0 %}
+                <span class="text-success">+{{ "%.2f"|format(vs_class_avg) }}%</span>
+            {% elif vs_class_avg < 0 %}
+                <span class="text-danger">{{ "%.2f"|format(vs_class_avg) }}%</span>
+            {% else %}
+                {{ "%.2f"|format(vs_class_avg) }}%
+            {% endif %}
+        </p>
+        <p><strong>Priority:</strong> <span class="priority-badge priority-{{ student.priority.lower() }}">{{ student.priority }}</span></p>
+        <p><strong>Need to Pass (75%):</strong> {{ "%.2f"|format(student.need_to_pass) }}%</p>
+    </div>
+</div>
+
+<div class="grades-section">
+    <h2>Grade Components Breakdown</h2>
+    <table class="grades-table">
+        <thead>
+            <tr>
+                <th>Component</th>
+                <th>Raw Score</th>
+                <th>Weight</th>
+                <th>Weighted Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Long Quiz (LQ)</td>
+                <td>{{ "%.2f"|format(student.lq) }}</td>
+                <td>25%</td>
+                <td>{{ "%.2f"|format(student.lq_weighted) }}</td>
+            </tr>
+            <tr>
+                <td>1st Exam (Adjusted)</td>
+                <td>{{ "%.2f"|format(student.exam1_raw) }}</td>
+                <td>16.875%</td>
+                <td>{{ "%.2f"|format(student.exam1_final) }}</td>
+            </tr>
+            <tr>
+                <td>2nd Exam</td>
+                <td>{{ "%.2f"|format(student.exam2_raw) }}</td>
+                <td>22.5%</td>
+                <td>{{ "%.2f"|format(student.exam2_weighted) }}</td>
+            </tr>
+            <tr>
+                <td>3rd Exam</td>
+                <td>{{ "%.2f"|format(student.exam3_raw) }}</td>
+                <td>22.5%</td>
+                <td>{{ "%.2f"|format(student.exam3_weighted) }}</td>
+            </tr>
+            <tr>
+                <td>4th Exam</td>
+                <td>{{ "%.2f"|format(student.exam4_raw) }}</td>
+                <td>22.5%</td>
+                <td>{{ "%.2f"|format(student.exam4_weighted) }}</td>
+            </tr>
+            <tr>
+                <td>Attendance</td>
+                <td>{{ "%.2f"|format(student.attendance) }}</td>
+                <td>10%</td>
+                <td>{{ "%.2f"|format(student.attendance) }}</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="3"><strong>Current Total</strong></td>
+                <td><strong>{{ "%.2f"|format(student.current_percent) }}%</strong></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="scenarios-section">
+    <h2>4th Exam What-If Scenarios</h2>
+    <p class="subtitle">Projected final grades based on different 4th exam scores</p>
+    <table class="scenarios-table">
+        <thead>
+            <tr>
+                <th>4th Exam Score</th>
+                <th>Final Percentage</th>
+                <th>Grade</th>
+                <th>Result</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for scenario in scenarios %}
+            <tr class="{% if scenario.pass %}scenario-pass{% else %}scenario-fail{% endif %}">
+                <td>{{ scenario.exam4_score }}%</td>
+                <td>{{ scenario.final_percent }}%</td>
+                <td>{{ scenario.grade }}</td>
+                <td>
+                    {% if scenario.pass %}
+                        <span class="badge badge-success">{{ scenario.result }}</span>
+                    {% else %}
+                        <span class="badge badge-danger">{{ scenario.result }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="action-buttons">
+    <a href="{{ url_for('teacher.edit_student', student_id=student.id) }}" class="btn btn-primary">Edit Student</a>
+    <a href="{{ url_for('teacher.students') }}" class="btn btn-secondary">Back to Students</a>
+</div>
+{% endblock %}

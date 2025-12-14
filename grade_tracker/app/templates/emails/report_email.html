@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Grade Report</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .content {
+            margin-bottom: 30px;
+        }
+        .grade-summary {
+            background-color: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .grade-summary h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .grade-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .status-passing {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .status-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        .attachments {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .attachments h4 {
+            margin-top: 0;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Grade Report</h1>
+            <p style="margin: 5px 0 0 0;">Grade Tracker System</p>
+        </div>
+
+        <div class="content">
+            <h2>Hello {{ student.student_name }}!</h2>
+            <p>Your grade report is ready for review.</p>
+
+            <div class="grade-summary">
+                <h3>Quick Summary</h3>
+                <p><strong>Current Grade:</strong></p>
+                <div class="grade-value">{{ "%.2f"|format(student.current_percent) }}%</div>
+
+                <p><strong>Status:</strong>
+                    {% if student.current_percent >= 75 %}
+                        <span class="status status-passing">Passing</span>
+                    {% elif student.current_percent >= 60 %}
+                        <span class="status status-warning">At Risk</span>
+                    {% else %}
+                        <span class="status status-danger">Critical</span>
+                    {% endif %}
+                </p>
+
+                {% if student.current_percent < 75 %}
+                <p><strong>4th Exam Score Needed to Pass:</strong> {{ "%.2f"|format(student.need_to_pass) }}%</p>
+                {% endif %}
+            </div>
+
+            {% if has_pdf or has_jpeg %}
+            <div class="attachments">
+                <h4>📎 Attachments</h4>
+                <p>Your detailed grade report is attached to this email:</p>
+                <ul>
+                    {% if has_pdf %}
+                    <li>Grade_Report_{{ student.student_name.replace(' ', '_') }}.pdf</li>
+                    {% endif %}
+                    {% if has_jpeg %}
+                    <li>Grade_Report_{{ student.student_name.replace(' ', '_') }}.jpg</li>
+                    {% endif %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <p>This report includes:</p>
+            <ul>
+                <li>Detailed breakdown of all grade components</li>
+                <li>Your class rank and performance comparison</li>
+                <li>What-if scenarios for the 4th exam</li>
+                <li>Performance insights and recommendations</li>
+            </ul>
+
+            <p>If you have any questions about your grades, please don't hesitate to contact your teacher.</p>
+        </div>
+
+        <div class="footer">
+            <p>This email was generated automatically by the Grade Tracker System.</p>
+            <p>&copy; 2025 Grade Tracker. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

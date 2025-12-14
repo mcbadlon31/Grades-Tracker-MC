@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - Grade Tracker{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Teacher Dashboard</h1>
+    <p class="subtitle">Welcome back! Here's your class overview.</p>
+</div>
+
+<div class="quick-actions">
+    <a href="{{ url_for('teacher.students') }}" class="btn btn-primary">View All Students</a>
+    <a href="{{ url_for('teacher.analytics') }}" class="btn btn-primary">Class Analytics</a>
+    <a href="{{ url_for('teacher.send_reports_page') }}" class="btn btn-success">Send Email Reports</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Students</h3>
+        <div class="stat-value">{{ stats.total }}</div>
+    </div>
+
+    <div class="stat-card">
+        <h3>Class Average</h3>
+        <div class="stat-value">{{ stats.avg_grade }}%</div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <h3>Passing</h3>
+        <div class="stat-value">{{ stats.passing }}</div>
+        <p class="stat-detail">{{ stats.passing_pct }}%</p>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <h3>At Risk</h3>
+        <div class="stat-value">{{ stats.at_risk }}</div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <h3>Critical</h3>
+        <div class="stat-value">{{ stats.critical }}</div>
+    </div>
+</div>
+
+<div class="dashboard-content">
+    <div class="dashboard-section">
+        <h2>Top Performers</h2>
+        <table class="student-table">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Current Grade</th>
+                    <th>Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in top_students %}
+                <tr>
+                    <td><a href="{{ url_for('teacher.student_detail', student_id=student.id) }}">{{ student.student_name }}</a></td>
+                    <td>{{ student.email or 'N/A' }}</td>
+                    <td class="grade-cell">{{ "%.2f"|format(student.current_percent) }}%</td>
+                    <td><span class="priority-badge priority-{{ student.priority.lower() }}">{{ student.priority }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="dashboard-section">
+        <h2>Students Needing Attention</h2>
+        <table class="student-table">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Current Grade</th>
+                    <th>Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in bottom_students %}
+                <tr>
+                    <td><a href="{{ url_for('teacher.student_detail', student_id=student.id) }}">{{ student.student_name }}</a></td>
+                    <td>{{ student.email or 'N/A' }}</td>
+                    <td class="grade-cell">{{ "%.2f"|format(student.current_percent) }}%</td>
+                    <td><span class="priority-badge priority-{{ student.priority.lower() }}">{{ student.priority }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="dashboard-section">
+    <h2>Recently Updated Students</h2>
+    <div class="students-grid">
+        {% for student in recent_students %}
+        <div class="student-card">
+            <h3><a href="{{ url_for('teacher.student_detail', student_id=student.id) }}">{{ student.student_name }}</a></h3>
+            <p class="student-email">{{ student.email or 'No email' }}</p>
+            <p class="student-grade">Grade: {{ "%.2f"|format(student.current_percent) }}%</p>
+            <span class="priority-badge priority-{{ student.priority.lower() }}">{{ student.priority }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

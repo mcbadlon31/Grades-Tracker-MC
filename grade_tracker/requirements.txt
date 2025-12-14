@@ -1,0 +1,44 @@
+# Web Framework
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.5
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+Flask-Mail==0.9.1
+Flask-Bcrypt==1.0.1
+Werkzeug==3.0.1
+
+# Database
+# psycopg2-binary==2.9.9  # Only needed for PostgreSQL (production)
+alembic==1.13.0
+
+# Excel Processing
+openpyxl==3.1.2
+pandas==2.1.4
+xlsxwriter==3.1.9
+
+# PDF Generation
+WeasyPrint==60.1
+reportlab==4.0.7
+
+# Image Processing
+pdf2image==1.16.3
+Pillow==10.1.0
+
+# Email
+email-validator==2.1.0
+
+# Security
+passlib==1.7.4
+
+# Configuration
+python-dotenv==1.0.0
+
+# Utilities
+python-dateutil==2.8.2
+
+# Production Server
+gunicorn==21.2.0
+
+# Forms
+WTForms==3.1.1

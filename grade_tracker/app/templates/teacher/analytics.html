@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Class Analytics - Grade Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Class Analytics</h1>
+    <p class="subtitle">Comprehensive statistics and performance metrics</p>
+</div>
+
+<div class="analytics-overview">
+    <div class="stat-card">
+        <h3>Total Students</h3>
+        <div class="stat-value">{{ stats.total }}</div>
+    </div>
+
+    <div class="stat-card">
+        <h3>Class Average</h3>
+        <div class="stat-value">{{ stats.avg_grade }}%</div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <h3>Highest Grade</h3>
+        <div class="stat-value">{{ "%.2f"|format(stats.highest.current_percent) }}%</div>
+        <p class="stat-detail">{{ stats.highest.student_name }}</p>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <h3>Lowest Grade</h3>
+        <div class="stat-value">{{ "%.2f"|format(stats.lowest.current_percent) }}%</div>
+        <p class="stat-detail">{{ stats.lowest.student_name }}</p>
+    </div>
+</div>
+
+<div class="analytics-section">
+    <h2>Grade Distribution</h2>
+    <div class="distribution-grid">
+        {% for range_name, count in stats.grade_ranges.items() %}
+        <div class="distribution-card">
+            <h3>{{ range_name }}</h3>
+            <div class="distribution-count">{{ count }}</div>
+            <p class="distribution-percentage">
+                {{ "%.1f"|format((count / stats.total * 100) if stats.total > 0 else 0) }}%
+            </p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="analytics-section">
+    <h2>Component Averages</h2>
+    <table class="analytics-table">
+        <thead>
+            <tr>
+                <th>Component</th>
+                <th>Class Average</th>
+                <th>Performance</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for component, avg in stats.component_avgs.items() %}
+            <tr>
+                <td>{{ component }}</td>
+                <td><strong>{{ avg }}%</strong></td>
+                <td>
+                    {% if avg >= 85 %}
+                        <span class="badge badge-success">Excellent</span>
+                    {% elif avg >= 75 %}
+                        <span class="badge badge-success">Good</span>
+                    {% elif avg >= 60 %}
+                        <span class="badge badge-warning">Fair</span>
+                    {% else %}
+                        <span class="badge badge-danger">Needs Improvement</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="analytics-section">
+    <h2>Grade Range Breakdown</h2>
+    <div class="chart-container">
+        <table class="breakdown-table">
+            <thead>
+                <tr>
+                    <th>Grade Range</th>
+                    <th>Count</th>
+                    <th>Percentage</th>
+                    <th>Visual</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for range_name, count in stats.grade_ranges.items() %}
+                <tr>
+                    <td>{{ range_name }}</td>
+                    <td>{{ count }}</td>
+                    <td>{{ "%.1f"|format((count / stats.total * 100) if stats.total > 0 else 0) }}%</td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill"
+                                 style="width: {{ (count / stats.total * 100) if stats.total > 0 else 0 }}%">
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="analytics-section">
+    <h2>Performance Insights</h2>
+    <div class="insights-grid">
+        <div class="insight-card">
+            <h3>Passing Rate</h3>
+            <p class="insight-value">
+                {{ "%.1f"|format((stats.grade_ranges['Passing (75-79)'] + stats.grade_ranges['Good (80-89)'] + stats.grade_ranges['Excellent (90-100)']) / stats.total * 100) }}%
+            </p>
+            <p class="insight-desc">Students with 75% or higher</p>
+        </div>
+
+        <div class="insight-card">
+            <h3>At Risk</h3>
+            <p class="insight-value">{{ stats.grade_ranges['At Risk (60-74)'] }}</p>
+            <p class="insight-desc">Students between 60-74%</p>
+        </div>
+
+        <div class="insight-card">
+            <h3>Critical</h3>
+            <p class="insight-value">{{ stats.grade_ranges['Critical (<60)'] }}</p>
+            <p class="insight-desc">Students below 60%</p>
+        </div>
+
+        <div class="insight-card">
+            <h3>Excellence</h3>
+            <p class="insight-value">{{ stats.grade_ranges['Excellent (90-100)'] }}</p>
+            <p class="insight-desc">Students with 90% or higher</p>
+        </div>
+    </div>
+</div>
+
+<div class="back-link">
+    <a href="{{ url_for('teacher.dashboard') }}">&larr; Back to Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+GRADE TRACKER - Your Grade Report
+=====================================
+
+Hello {{ student.student_name }}!
+
+Your grade report is ready for review.
+
+QUICK SUMMARY
+--------------
+Current Grade: {{ "%.2f"|format(student.current_percent) }}%
+
+Status: {% if student.current_percent >= 75 %}Passing{% elif student.current_percent >= 60 %}At Risk{% else %}Critical{% endif %}
+
+{% if student.current_percent < 75 %}4th Exam Score Needed to Pass: {{ "%.2f"|format(student.need_to_pass) }}%{% endif %}
+
+Your detailed grade report is attached to this email.
+
+This report includes:
+- Detailed breakdown of all grade components
+- Your class rank and performance comparison
+- What-if scenarios for the 4th exam
+- Performance insights and recommendations
+
+If you have any questions about your grades, please don't hesitate to contact your teacher.
+
+---
+This email was generated automatically by the Grade Tracker System.
+© 2025 Grade Tracker. All rights reserved.

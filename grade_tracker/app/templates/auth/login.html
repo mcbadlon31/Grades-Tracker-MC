@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Grade Tracker{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <h1>Login to Grade Tracker</h1>
+    <p class="subtitle">Enter your credentials to access your dashboard</p>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.user_type.label }}
+            {{ form.user_type(class="form-control") }}
+        </div>
+
+        <div class="form-group">
+            {{ form.email.label }}
+            {{ form.email(class="form-control", placeholder="your.email@example.com") }}
+            {% if form.email.errors %}
+                <div class="error-message">
+                    {% for error in form.email.errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            {{ form.password.label }}
+            {{ form.password(class="form-control", placeholder="Enter your password") }}
+            {% if form.password.errors %}
+                <div class="error-message">
+                    {% for error in form.password.errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            {{ form.submit(class="btn btn-primary btn-block") }}
+        </div>
+    </form>
+
+    <div class="auth-links">
+        <p>Don't have a teacher account? <a href="{{ url_for('auth.register') }}">Register here</a></p>
+        <p>Student? <a href="{{ url_for('auth.student_login') }}">Student Login (Email Only)</a></p>
+    </div>
+</div>
+{% endblock %}

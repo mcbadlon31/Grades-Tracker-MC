@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Students - Grade Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Student List</h1>
+    <p class="subtitle">Manage and view all students ({{ total }} total)</p>
+</div>
+
+<div class="search-filter-section">
+    <form method="GET" action="{{ url_for('teacher.students') }}" class="filter-form">
+        <div class="form-row">
+            <div class="form-group">
+                <input type="text" name="search" class="form-control"
+                       placeholder="Search by name or email..."
+                       value="{{ search }}">
+            </div>
+
+            <div class="form-group">
+                <select name="priority" class="form-control">
+                    <option value="all" {% if priority_filter == 'all' %}selected{% endif %}>All Priorities</option>
+                    <option value="passing" {% if priority_filter == 'passing' %}selected{% endif %}>Passing</option>
+                    <option value="at_risk" {% if priority_filter == 'at_risk' %}selected{% endif %}>At Risk</option>
+                    <option value="critical" {% if priority_filter == 'critical' %}selected{% endif %}>Critical</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <select name="sort" class="form-control">
+                    <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Sort by Name</option>
+                    <option value="grade" {% if sort_by == 'grade' %}selected{% endif %}>Sort by Grade</option>
+                    <option value="email" {% if sort_by == 'email' %}selected{% endif %}>Sort by Email</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <select name="order" class="form-control">
+                    <option value="asc" {% if order == 'asc' %}selected{% endif %}>Ascending</option>
+                    <option value="desc" {% if order == 'desc' %}selected{% endif %}>Descending</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">Apply</button>
+                <a href="{{ url_for('teacher.students') }}" class="btn btn-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if students %}
+<div class="table-container">
+    <table class="student-table">
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Email</th>
+                <th>Long Quiz</th>
+                <th>Exam 1</th>
+                <th>Exam 2</th>
+                <th>Exam 3</th>
+                <th>Exam 4</th>
+                <th>Attendance</th>
+                <th>Current %</th>
+                <th>Need to Pass</th>
+                <th>Priority</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td class="student-name">
+                    <a href="{{ url_for('teacher.student_detail', student_id=student.id) }}">
+                        {{ student.student_name }}
+                    </a>
+                </td>
+                <td>{{ student.email or 'N/A' }}</td>
+                <td>{{ "%.2f"|format(student.lq) }}</td>
+                <td>{{ "%.2f"|format(student.exam1_raw) }}</td>
+                <td>{{ "%.2f"|format(student.exam2_raw) }}</td>
+                <td>{{ "%.2f"|format(student.exam3_raw) }}</td>
+                <td>{{ "%.2f"|format(student.exam4_raw) }}</td>
+                <td>{{ "%.2f"|format(student.attendance) }}</td>
+                <td class="grade-cell">
+                    <strong>{{ "%.2f"|format(student.current_percent) }}%</strong>
+                </td>
+                <td>{{ "%.2f"|format(student.need_to_pass) }}</td>
+                <td>
+                    <span class="priority-badge priority-{{ student.priority.lower() }}">
+                        {{ student.priority }}
+                    </span>
+                </td>
+                <td class="actions-cell">
+                    <a href="{{ url_for('teacher.student_detail', student_id=student.id) }}"
+                       class="btn btn-sm btn-primary">View</a>
+                    <a href="{{ url_for('teacher.edit_student', student_id=student.id) }}"
+                       class="btn btn-sm btn-secondary">Edit</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No students found matching your criteria.</p>
+    <a href="{{ url_for('teacher.students') }}" class="btn btn-primary">View All Students</a>
+</div>
+{% endif %}
+
+<div class="back-link">
+    <a href="{{ url_for('teacher.dashboard') }}">&larr; Back to Dashboard</a>
+</div>
+{% endblock %}

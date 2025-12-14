@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ student.student_name }} - Grade Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Edit Student: {{ student.student_name }}</h1>
+    <p class="subtitle">Update student information and grades</p>
+</div>
+
+<form method="POST" action="{{ url_for('teacher.edit_student', student_id=student.id) }}" class="edit-form">
+    <div class="form-section">
+        <h2>Student Information</h2>
+        <div class="form-group">
+            <label for="student_name">Student Name <span class="required">*</span></label>
+            <input type="text" id="student_name" name="student_name"
+                   class="form-control" value="{{ student.student_name }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email"
+                   class="form-control" value="{{ student.email or '' }}"
+                   placeholder="student@example.com">
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h2>Grade Components</h2>
+        <p class="help-text">Enter raw scores (0-100). Weighted calculations will be done automatically.</p>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="lq">Long Quiz (LQ)</label>
+                <input type="number" id="lq" name="lq" class="form-control"
+                       value="{{ student.lq }}" min="0" max="100" step="0.01" required>
+                <small class="form-help">Weight: 25%</small>
+            </div>
+
+            <div class="form-group">
+                <label for="attendance">Attendance</label>
+                <input type="number" id="attendance" name="attendance" class="form-control"
+                       value="{{ student.attendance }}" min="0" max="100" step="0.01" required>
+                <small class="form-help">Weight: 10%</small>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="exam1_raw">1st Exam (Raw)</label>
+                <input type="number" id="exam1_raw" name="exam1_raw" class="form-control"
+                       value="{{ student.exam1_raw }}" min="0" max="100" step="0.01" required>
+                <small class="form-help">Weight: 16.875% (75% of 22.5%)</small>
+            </div>
+
+            <div class="form-group">
+                <label for="exam2_raw">2nd Exam</label>
+                <input type="number" id="exam2_raw" name="exam2_raw" class="form-control"
+                       value="{{ student.exam2_raw }}" min="0" max="100" step="0.01" required>
+                <small class="form-help">Weight: 22.5%</small>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="exam3_raw">3rd Exam</label>
+                <input type="number" id="exam3_raw" name="exam3_raw" class="form-control"
+                       value="{{ student.exam3_raw }}" min="0" max="100" step="0.01" required>
+                <small class="form-help">Weight: 22.5%</small>
+            </div>
+
+            <div class="form-group">
+                <label for="exam4_raw">4th Exam</label>
+                <input type="number" id="exam4_raw" name="exam4_raw" class="form-control"
+                       value="{{ student.exam4_raw }}" min="0" max="100" step="0.01" required>
+                <small class="form-help">Weight: 22.5%</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="current-status">
+        <h3>Current Status</h3>
+        <p><strong>Current Percentage:</strong> {{ "%.2f"|format(student.current_percent) }}%</p>
+        <p><strong>Need to Pass (75%):</strong> {{ "%.2f"|format(student.need_to_pass) }}%</p>
+        <p><strong>Priority:</strong> <span class="priority-badge priority-{{ student.priority.lower() }}">{{ student.priority }}</span></p>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-success">Save Changes</button>
+        <a href="{{ url_for('teacher.student_detail', student_id=student.id) }}" class="btn btn-secondary">Cancel</a>
+        <a href="{{ url_for('teacher.students') }}" class="btn btn-secondary">Back to Students</a>
+    </div>
+</form>
+{% endblock %}
